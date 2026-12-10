@@ -61,6 +61,7 @@ public class PersonService {
 
             String age = "";
             String medications = "[]", allergies = "[]";
+
             if (medicalRecord != null) {
                 age = String.valueOf(Period.between(medicalRecord.getBirthDate(), LocalDate.now()).getYears());
                 medications = objectMapper.writeValueAsString(medicalRecord.getMedications());
@@ -78,8 +79,59 @@ public class PersonService {
                     "medications", medications,
                     "allergies", allergies
             );
+
             result.add(personInfo);
         }));
         return result;
+    }
+
+    public Optional<List<Map<String, Object>>> getChildrenByAddress(String address) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        List<Person> persons = personRepository.findByAddress(address);
+
+        persons.forEach(person -> {
+            Optional<MedicalRecord> medicalRecord = medicalRecordRepository
+                    .findByFirstNameAndLastName(person.getFirstName(), person.getLastName());
+
+            if (medicalRecord.isPresent()) {
+                int age = Period.between(medicalRecord.get().getBirthDate(), LocalDate.now()).getYears();
+
+                if (age <= 18) {
+                    List<Map<String, String>> homeMembersInfo = new ArrayList<>();
+
+                    List<Person> homeMembersList = persons.stream()
+                            .filter(member -> !member.generateKey().equalsIgnoreCase(person.generateKey()))
+                            .toList();
+
+                    homeMembersList.forEach(member -> {
+                        Optional<MedicalRecord> memberMedicalRecord = medicalRecordRepository
+                                .findByFirstNameAndLastName(member.getFirstName(), member.getLastName());
+
+                        String memberAgeStr = memberMedicalRecord.isPresent()
+                                ? Integer.toString(Period.between(memberMedicalRecord.get().getBirthDate(), LocalDate.now()).getYears())
+                                : "";
+
+                        homeMembersInfo.add(Map.of(
+                                "firstName", member.getFirstName(),
+                                "lastName", member.getLastName(),
+                                "age", memberAgeStr
+                        ));
+                    });
+
+                    Map<String, Object> childInfo = Map.of(
+                            "firstName", person.getFirstName(),
+                            "lastName", person.getLastName(),
+                            "age", Integer.toString(age),
+                            "homeMembers", homeMembersInfo
+                    );
+
+                    result.add(childInfo);
+                }
+            }
+        });
+
+        return persons.isEmpty()
+                ? Optional.empty()
+                : Optional.of(result);
     }
 }

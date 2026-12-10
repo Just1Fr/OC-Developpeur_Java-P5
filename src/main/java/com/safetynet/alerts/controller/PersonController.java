@@ -53,4 +53,12 @@ public class PersonController {
                 ? ResponseEntity.ok(personsInfo)
                 : ResponseEntity.notFound().build();
     }
+
+    @GetMapping(value = "/childAlert", params = "address")
+    public ResponseEntity<List<Map<String, Object>>> getChildrenByAddress(@RequestParam String address) {
+        Optional<List<Map<String, Object>>> result = personService.getChildrenByAddress(address);
+        return result.isPresent()
+                ? ResponseEntity.ok(result.get())
+                : ResponseEntity.notFound().build();
+    }
 }
