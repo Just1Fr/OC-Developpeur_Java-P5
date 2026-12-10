@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -42,6 +43,14 @@ public class FireStationController {
         Boolean deleted = fireStationService.remove(address, station);
         return deleted
                 ? ResponseEntity.ok().build()
+                : ResponseEntity.notFound().build();
+    }
+
+    @GetMapping(value = "/fireStationNumber", params = "station")
+    public ResponseEntity<Map<String, Object>> getPersonByFireStationNumber(@RequestParam String station) {
+        Map<String, Object> result = fireStationService.getPersonByFireStationNumber(station);
+        return !result.isEmpty()
+                ? ResponseEntity.ok(result)
                 : ResponseEntity.notFound().build();
     }
 }

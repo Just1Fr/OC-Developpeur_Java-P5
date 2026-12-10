@@ -2,6 +2,7 @@ package com.safetynet.alerts.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -12,7 +13,7 @@ public class MedicalRecord {
     @NotBlank private String firstName;
     @NotBlank private String lastName;
     @JsonFormat(pattern = "MM/dd/yyyy")
-    private LocalDate birthDate;
+    @NotNull private LocalDate birthDate;
     private List<String> medications;
     private List<String> allergies;
 
