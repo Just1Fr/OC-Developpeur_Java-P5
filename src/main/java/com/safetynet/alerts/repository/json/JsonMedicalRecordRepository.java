@@ -25,7 +25,7 @@ public class JsonMedicalRecordRepository implements MedicalRecordRepository {
 
     @Override
     public List<MedicalRecord> findByLastName(String lastName) {
-        return dataStore.getAllMedicalRecords().stream()
+        return findAll().stream()
                 .filter(medicalRecord -> medicalRecord.getLastName().equalsIgnoreCase(lastName))
                 .toList();
     }

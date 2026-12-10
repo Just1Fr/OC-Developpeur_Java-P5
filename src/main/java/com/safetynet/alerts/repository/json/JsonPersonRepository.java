@@ -25,21 +25,21 @@ public class JsonPersonRepository implements PersonRepository {
 
     @Override
     public List<Person> findByLastName(String lastName) {
-        return dataStore.getAllPersons().stream()
+        return findAll().stream()
                 .filter(person -> person.getLastName().equalsIgnoreCase(lastName))
                 .toList();
     }
 
     @Override
     public List<Person> findByAddress(String address) {
-        return dataStore.getAllPersons().stream()
+        return findAll().stream()
                 .filter(person -> person.getAddress().equalsIgnoreCase(address))
                 .toList();
     }
 
     @Override
     public List<Person> findByCity(String city) {
-        return dataStore.getAllPersons().stream()
+        return findAll().stream()
                 .filter(person -> person.getCity().equalsIgnoreCase(city))
                 .toList();
     }

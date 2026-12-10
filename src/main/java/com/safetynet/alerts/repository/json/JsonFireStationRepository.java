@@ -25,14 +25,14 @@ public class JsonFireStationRepository implements FireStationRepository {
 
     @Override
     public List<FireStation> findByAddress(String address) {
-        return dataStore.getAllFireStations().stream()
+        return findAll().stream()
                 .filter(fireStation -> fireStation.getAddress().equalsIgnoreCase(address))
                 .toList();
     }
 
     @Override
     public List<FireStation> findByStation(String station) {
-        return dataStore.getAllFireStations().stream()
+        return findAll().stream()
                 .filter(fireStation -> fireStation.getStation().equalsIgnoreCase(station))
                 .toList();
     }
