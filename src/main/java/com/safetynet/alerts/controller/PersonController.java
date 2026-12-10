@@ -25,24 +25,32 @@ public class PersonController {
     @PostMapping
     public ResponseEntity<Person> add(@Valid @RequestBody Person person) {
         Optional<Person> saved = personService.add(person);
-        return saved.isPresent() ? ResponseEntity.ok(saved.get()) : ResponseEntity.badRequest().build();
+        return saved.isPresent()
+                ? ResponseEntity.ok(saved.get())
+                : ResponseEntity.badRequest().build();
     }
 
     @PutMapping
     public ResponseEntity<Person> update(@Valid @RequestBody Person person) {
         Optional<Person> updated = personService.update(person);
-        return updated.isPresent() ? ResponseEntity.ok(updated.get()) : ResponseEntity.notFound().build();
+        return updated.isPresent()
+                ? ResponseEntity.ok(updated.get())
+                : ResponseEntity.notFound().build();
     }
 
     @DeleteMapping(params = {"firstName", "lastName"})
     public ResponseEntity<Void> delete(@RequestParam String firstName, @RequestParam String lastName) {
         Boolean deleted = personService.remove(firstName, lastName);
-        return deleted ? ResponseEntity.ok().build() : ResponseEntity.notFound().build();
+        return deleted
+                ? ResponseEntity.ok().build()
+                : ResponseEntity.notFound().build();
     }
 
-    @GetMapping(value = "/personInfoLastName",params = "lastName")
-    public ResponseEntity<List<Map<String, String>>> getPersonInfoLastName(@RequestParam String lastName) {
-        List<Map<String, String>> personsInfo = personService.getPersonInfoLastName(lastName);
-        return !personsInfo.isEmpty() ? ResponseEntity.ok(personsInfo) : ResponseEntity.notFound().build();
+    @GetMapping(value = "/personInfoLastName", params = "lastName")
+    public ResponseEntity<List<Map<String, String>>> getPersonsByLastName(@RequestParam String lastName) {
+        List<Map<String, String>> personsInfo = personService.getPersonsByLastName(lastName);
+        return !personsInfo.isEmpty()
+                ? ResponseEntity.ok(personsInfo)
+                : ResponseEntity.notFound().build();
     }
 }

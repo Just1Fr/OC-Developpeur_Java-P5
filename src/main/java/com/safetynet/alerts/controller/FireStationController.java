@@ -24,18 +24,24 @@ public class FireStationController {
     @PostMapping
     public ResponseEntity<FireStation> add(@Valid @RequestBody FireStation fireStation) {
         Optional<FireStation> saved = fireStationService.add(fireStation);
-        return saved.isPresent() ? ResponseEntity.ok(saved.get()) : ResponseEntity.badRequest().build();
+        return saved.isPresent()
+                ? ResponseEntity.ok(saved.get())
+                : ResponseEntity.badRequest().build();
     }
 
     @PutMapping(params = { "address", "station", "newStation" })
     public ResponseEntity<FireStation> update(@RequestParam String address, @RequestParam String station, @RequestParam String newStation) {
         Optional<FireStation> updated = fireStationService.update(address, station, newStation);
-        return updated.isPresent() ? ResponseEntity.ok(updated.get()) : ResponseEntity.notFound().build();
+        return updated.isPresent()
+                ? ResponseEntity.ok(updated.get())
+                : ResponseEntity.notFound().build();
     }
 
     @DeleteMapping(params = { "address", "station" })
     public ResponseEntity<Void> delete(@RequestParam String address, @RequestParam String station) {
         Boolean deleted = fireStationService.remove(address, station);
-        return deleted ? ResponseEntity.ok().build() : ResponseEntity.notFound().build();
+        return deleted
+                ? ResponseEntity.ok().build()
+                : ResponseEntity.notFound().build();
     }
 }

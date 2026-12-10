@@ -18,7 +18,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -83,10 +82,11 @@ public class JsonDataStore {
     private void saveToFile() {
         try {
             if (Files.exists(dataPath)) {
-                Map<String, Object> json = new HashMap<>();
-                json.put("persons", persons.values());
-                json.put("fireStations", fireStations.values());
-                json.put("medicalRecords", medicalRecords.values());
+                Map<String, Object> json = Map.of(
+                        "persons", persons.values(),
+                        "fireStations", fireStations.values(),
+                        "medicalRecords", medicalRecords.values()
+                );
                 objectMapper.writeValue(dataPath, json);
             } else {
                 System.err.println("Failed to save JSON file: File not found");

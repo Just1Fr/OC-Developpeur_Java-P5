@@ -18,7 +18,10 @@ public class FireStationService {
     }
 
     public Optional<FireStation> add(FireStation fireStation) {
-        if (fireStationRepository.findByAddressAndStation(fireStation.getAddress(), fireStation.getStation()).isEmpty()) {
+        if (fireStationRepository
+                .findByAddressAndStation(fireStation.getAddress(), fireStation.getStation())
+                .isEmpty()
+        ) {
             return Optional.ofNullable(fireStationRepository.save(fireStation));
         } else {
             return Optional.empty();

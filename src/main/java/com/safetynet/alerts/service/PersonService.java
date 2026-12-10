@@ -48,7 +48,7 @@ public class PersonService {
         return personRepository.deleteByFirstNameAndLastName(firstName, lastName);
     }
 
-    public List<Map<String, String>> getPersonInfoLastName(String lastName) {
+    public List<Map<String, String>> getPersonsByLastName(String lastName) {
         List<Map<String, String>> result = new ArrayList<>();
         List<Person> persons = personRepository.findByLastName(lastName);
         List<MedicalRecord> medicalRecords = medicalRecordRepository.findByLastName(lastName);

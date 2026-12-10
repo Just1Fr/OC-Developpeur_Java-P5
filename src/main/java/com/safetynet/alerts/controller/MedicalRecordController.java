@@ -24,18 +24,24 @@ public class MedicalRecordController {
     @PostMapping
     public ResponseEntity<MedicalRecord> add(@Valid @RequestBody MedicalRecord medicalRecord) {
         Optional<MedicalRecord> saved = medicalRecordService.add(medicalRecord);
-        return saved.isPresent() ? ResponseEntity.ok(saved.get()) : ResponseEntity.badRequest().build();
+        return saved.isPresent()
+                ? ResponseEntity.ok(saved.get())
+                : ResponseEntity.badRequest().build();
     }
 
     @PutMapping
     public ResponseEntity<MedicalRecord> update(@Valid @RequestBody MedicalRecord medicalRecord) {
         Optional<MedicalRecord> updated = medicalRecordService.update(medicalRecord);
-        return updated.isPresent() ? ResponseEntity.ok(updated.get()) : ResponseEntity.notFound().build();
+        return updated.isPresent()
+                ? ResponseEntity.ok(updated.get())
+                : ResponseEntity.notFound().build();
     }
 
     @DeleteMapping(params = { "firstName", "lastName" })
     public ResponseEntity<Void> delete(@RequestParam String firstName, @RequestParam String lastName) {
         Boolean deleted = medicalRecordService.remove(firstName, lastName);
-        return deleted ? ResponseEntity.ok().build() : ResponseEntity.notFound().build();
+        return deleted
+                ? ResponseEntity.ok().build()
+                : ResponseEntity.notFound().build();
     }
 }
