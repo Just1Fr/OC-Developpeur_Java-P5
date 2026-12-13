@@ -2,16 +2,16 @@ package com.safetynet.alerts.repository.json;
 
 import com.safetynet.alerts.model.MedicalRecord;
 import com.safetynet.alerts.repository.MedicalRecordRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
 @Repository
+@AllArgsConstructor
 public class JsonMedicalRecordRepository implements MedicalRecordRepository {
-    @Autowired
-    private JsonDataStore dataStore;
+    private final JsonDataStore dataStore;
 
     @Override
     public List<MedicalRecord> findAll() {

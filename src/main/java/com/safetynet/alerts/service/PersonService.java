@@ -4,7 +4,7 @@ import com.safetynet.alerts.model.MedicalRecord;
 import com.safetynet.alerts.model.Person;
 import com.safetynet.alerts.repository.MedicalRecordRepository;
 import com.safetynet.alerts.repository.PersonRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
@@ -16,13 +16,11 @@ import java.util.Map;
 import java.util.Optional;
 
 @Service
+@AllArgsConstructor
 public class PersonService {
-    @Autowired
-    private ObjectMapper objectMapper;
-    @Autowired
-    private PersonRepository personRepository;
-    @Autowired
-    private MedicalRecordRepository medicalRecordRepository;
+    private final ObjectMapper objectMapper;
+    private final PersonRepository personRepository;
+    private final MedicalRecordRepository medicalRecordRepository;
 
     public List<Person> findAll() {
         return personRepository.findAll();

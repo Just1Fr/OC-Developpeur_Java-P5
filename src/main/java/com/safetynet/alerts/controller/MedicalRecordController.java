@@ -3,7 +3,7 @@ package com.safetynet.alerts.controller;
 import com.safetynet.alerts.model.MedicalRecord;
 import com.safetynet.alerts.service.MedicalRecordService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,9 +12,9 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/medicalRecord")
+@AllArgsConstructor
 public class MedicalRecordController {
-    @Autowired
-    private MedicalRecordService medicalRecordService;
+    private final MedicalRecordService medicalRecordService;
 
     @GetMapping
     public ResponseEntity<List<MedicalRecord>> getAll() {

@@ -2,16 +2,16 @@ package com.safetynet.alerts.repository.json;
 
 import com.safetynet.alerts.model.FireStation;
 import com.safetynet.alerts.repository.FireStationRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
 @Repository
+@AllArgsConstructor
 public class JsonFireStationRepository implements FireStationRepository {
-    @Autowired
-    private JsonDataStore dataStore;
+    private final JsonDataStore dataStore;
 
     @Override
     public List<FireStation> findAll() {

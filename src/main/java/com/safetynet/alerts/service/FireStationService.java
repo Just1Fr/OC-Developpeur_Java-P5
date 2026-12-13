@@ -6,7 +6,7 @@ import com.safetynet.alerts.model.Person;
 import com.safetynet.alerts.repository.FireStationRepository;
 import com.safetynet.alerts.repository.MedicalRecordRepository;
 import com.safetynet.alerts.repository.PersonRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -15,13 +15,11 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
+@AllArgsConstructor
 public class FireStationService {
-    @Autowired
-    private FireStationRepository fireStationRepository;
-    @Autowired
-    private PersonRepository personRepository;
-    @Autowired
-    private MedicalRecordRepository medicalRecordRepository;
+    private final FireStationRepository fireStationRepository;
+    private final PersonRepository personRepository;
+    private final MedicalRecordRepository medicalRecordRepository;
 
     public List<FireStation> findAll() {
         return fireStationRepository.findAll();

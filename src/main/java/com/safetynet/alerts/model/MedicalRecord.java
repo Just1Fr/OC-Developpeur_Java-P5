@@ -3,15 +3,17 @@ package com.safetynet.alerts.model;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 
 import java.time.LocalDate;
 import java.util.List;
 
 @Data
+@AllArgsConstructor
 public class MedicalRecord {
-    @NotBlank private String firstName;
-    @NotBlank private String lastName;
+    @NotBlank private final String firstName;
+    @NotBlank private final String lastName;
     @JsonFormat(pattern = "MM/dd/yyyy")
     @NotNull private LocalDate birthDate;
     private List<String> medications;

@@ -3,7 +3,7 @@ package com.safetynet.alerts.controller;
 import com.safetynet.alerts.model.FireStation;
 import com.safetynet.alerts.service.FireStationService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,9 +13,9 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/fireStation")
+@AllArgsConstructor
 public class FireStationController {
-    @Autowired
-    private FireStationService fireStationService;
+    private final FireStationService fireStationService;
 
     @GetMapping
     public ResponseEntity<List<FireStation>> getAll() {
