@@ -1,14 +1,15 @@
 package com.safetynet.alerts.controller;
 
-import com.safetynet.alerts.model.Person;
+import com.safetynet.alerts.dto.person.ChildInfoDto;
+import com.safetynet.alerts.dto.person.PersonDto;
+import com.safetynet.alerts.dto.person.PersonInfoDto;
+import com.safetynet.alerts.dto.person.PersonsAndStationsDto;
 import com.safetynet.alerts.service.PersonService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -19,21 +20,21 @@ public class PersonController {
     private final PersonService personService;
 
     @GetMapping
-    public ResponseEntity<List<Person>> getAll() {
+    public ResponseEntity<Set<PersonDto>> getAll() {
         return ResponseEntity.ok(personService.findAll());
     }
 
     @PostMapping
-    public ResponseEntity<Person> add(@Valid @RequestBody Person person) {
-        Optional<Person> saved = personService.add(person);
+    public ResponseEntity<PersonDto> add(@Valid @RequestBody PersonDto personDto) {
+        Optional<PersonDto> saved = personService.add(personDto);
         return saved.isPresent()
                 ? ResponseEntity.ok(saved.get())
                 : ResponseEntity.badRequest().build();
     }
 
     @PutMapping
-    public ResponseEntity<Person> update(@Valid @RequestBody Person person) {
-        Optional<Person> updated = personService.update(person);
+    public ResponseEntity<PersonDto> update(@Valid @RequestBody PersonDto personDto) {
+        Optional<PersonDto> updated = personService.update(personDto);
         return updated.isPresent()
                 ? ResponseEntity.ok(updated.get())
                 : ResponseEntity.notFound().build();
@@ -48,32 +49,32 @@ public class PersonController {
     }
 
     @GetMapping(value = "/personInfoLastName", params = "lastName")
-    public ResponseEntity<Set<Map<String, Object>>> getPersonsByLastName(@RequestParam String lastName) {
-        Optional<Set<Map<String, Object>>> personsInfoSet = personService.getPersonsByLastName(lastName);
+    public ResponseEntity<Set<PersonInfoDto>> getPersonsByLastName(@RequestParam String lastName) {
+        Optional<Set<PersonInfoDto>> personsInfoSet = personService.getPersonsByLastName(lastName);
         return personsInfoSet.isPresent()
                 ? ResponseEntity.ok(personsInfoSet.get())
                 : ResponseEntity.notFound().build();
     }
 
     @GetMapping(value = "/childAlert", params = "address")
-    public ResponseEntity<Set<Map<String, Object>>> getChildrenByAddress(@RequestParam String address) {
-        Optional<Set<Map<String, Object>>> childrenByAddress = personService.getChildrenByAddress(address);
-        return childrenByAddress.isPresent()
-                ? ResponseEntity.ok(childrenByAddress.get())
+    public ResponseEntity<Set<ChildInfoDto>> getChildrenByAddress(@RequestParam String address) {
+        Optional<Set<ChildInfoDto>> childInfoSet = personService.getChildrenByAddress(address);
+        return childInfoSet.isPresent()
+                ? ResponseEntity.ok(childInfoSet.get())
                 : ResponseEntity.notFound().build();
     }
 
     @GetMapping(value = "/fire", params = "address")
-    public ResponseEntity<Map<String, Object>> getPersonAndStationByAddress(@RequestParam String address) {
-        Optional<Map<String, Object>> personAndStationByAddress = personService.getPersonAndStationByAddress(address);
-        return personAndStationByAddress.isPresent()
-                ? ResponseEntity.ok(personAndStationByAddress.get())
+    public ResponseEntity<PersonsAndStationsDto> getPersonsAndStationsByAddress(@RequestParam String address) {
+        Optional<PersonsAndStationsDto> personsAndStations = personService.getPersonsAndStationsByAddress(address);
+        return personsAndStations.isPresent()
+                ? ResponseEntity.ok(personsAndStations.get())
                 : ResponseEntity.notFound().build();
     }
 
     @GetMapping(value = "/communityEmail", params = "city")
-    public ResponseEntity<Set<String>> getEmailByCity(@RequestParam String city) {
-        Optional<Set<String>> emailSet = personService.getEmailByCity(city);
+    public ResponseEntity<Set<String>> getEmailsByCity(@RequestParam String city) {
+        Optional<Set<String>> emailSet = personService.getEmailsByCity(city);
         return emailSet.isPresent()
                 ? ResponseEntity.ok(emailSet.get())
                 : ResponseEntity.notFound().build();

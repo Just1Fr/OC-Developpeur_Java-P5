@@ -1,6 +1,8 @@
 package com.safetynet.alerts.controller;
 
-import com.safetynet.alerts.model.FireStation;
+import com.safetynet.alerts.dto.firestation.FireStationDto;
+import com.safetynet.alerts.dto.firestation.PersonsAtAddressByStationDto;
+import com.safetynet.alerts.dto.firestation.PersonsByStationDto;
 import com.safetynet.alerts.service.FireStationService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -8,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -19,21 +20,21 @@ public class FireStationController {
     private final FireStationService fireStationService;
 
     @GetMapping
-    public ResponseEntity<List<FireStation>> getAll() {
+    public ResponseEntity<Set<FireStationDto>> getAll() {
         return ResponseEntity.ok(fireStationService.findAll());
     }
 
     @PostMapping
-    public ResponseEntity<FireStation> add(@Valid @RequestBody FireStation fireStation) {
-        Optional<FireStation> saved = fireStationService.add(fireStation);
+    public ResponseEntity<FireStationDto> add(@Valid @RequestBody FireStationDto fireStationDto) {
+        Optional<FireStationDto> saved = fireStationService.add(fireStationDto);
         return saved.isPresent()
                 ? ResponseEntity.ok(saved.get())
                 : ResponseEntity.badRequest().build();
     }
 
     @PutMapping(params = { "address", "station", "newStation" })
-    public ResponseEntity<FireStation> update(@RequestParam String address, @RequestParam String station, @RequestParam String newStation) {
-        Optional<FireStation> updated = fireStationService.update(address, station, newStation);
+    public ResponseEntity<FireStationDto> update(@RequestParam String address, @RequestParam String station, @RequestParam String newStation) {
+        Optional<FireStationDto> updated = fireStationService.update(address, station, newStation);
         return updated.isPresent()
                 ? ResponseEntity.ok(updated.get())
                 : ResponseEntity.notFound().build();
@@ -48,26 +49,26 @@ public class FireStationController {
     }
 
     @GetMapping(value = "/fireStationNumber", params = "station")
-    public ResponseEntity<Map<String, Object>> getPersonByFireStationNumber(@RequestParam String station) {
-        Optional<Map<String, Object>> personInfoSet = fireStationService.getPersonByFireStationNumber(station);
-        return personInfoSet.isPresent()
-                ? ResponseEntity.ok(personInfoSet.get())
+    public ResponseEntity<PersonsByStationDto> getPersonsByStation(@RequestParam String station) {
+        Optional<PersonsByStationDto> personsByStation = fireStationService.getPersonsByStation(station);
+        return personsByStation.isPresent()
+                ? ResponseEntity.ok(personsByStation.get())
                 : ResponseEntity.notFound().build();
     }
 
     @GetMapping(value = "/phoneAlert", params = "station")
-    public ResponseEntity<Set<String>> getPhoneByStation(@RequestParam String station) {
-        Optional<Set<String>> phoneSet = fireStationService.getPhoneByStation(station);
+    public ResponseEntity<Set<String>> getPhonesByStation(@RequestParam String station) {
+        Optional<Set<String>> phoneSet = fireStationService.getPhonesByStation(station);
         return phoneSet.isPresent()
                 ? ResponseEntity.ok(phoneSet.get())
                 : ResponseEntity.notFound().build();
     }
 
     @GetMapping(value = "/flood", params = "stations")
-    public ResponseEntity<Set<Map<String, Object>>> getPersonByAddressByStations(@RequestParam List<String> stations) {
-        Optional<Set<Map<String, Object>>> personByAddressByStationSet = fireStationService.getPersonByAddressByStations(stations);
-        return personByAddressByStationSet.isPresent()
-                ? ResponseEntity.ok(personByAddressByStationSet.get())
+    public ResponseEntity<Set<PersonsAtAddressByStationDto>> getPersonsAtAddressByStations(@RequestParam List<String> stations) {
+        Optional<Set<PersonsAtAddressByStationDto>> personsAtAddressByStationSet = fireStationService.getPersonsAtAddressByStations(stations);
+        return personsAtAddressByStationSet.isPresent()
+                ? ResponseEntity.ok(personsAtAddressByStationSet.get())
                 : ResponseEntity.notFound().build();
     }
 }

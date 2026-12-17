@@ -1,5 +1,7 @@
 package com.safetynet.alerts.service;
 
+import com.safetynet.alerts.dto.person.*;
+import com.safetynet.alerts.mapper.PersonMapper;
 import com.safetynet.alerts.model.FireStation;
 import com.safetynet.alerts.model.MedicalRecord;
 import com.safetynet.alerts.model.Person;
@@ -11,7 +13,10 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.Period;
-import java.util.*;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -20,22 +25,42 @@ public class PersonService {
     private final PersonRepository personRepository;
     private final MedicalRecordRepository medicalRecordRepository;
     private final FireStationRepository fireStationRepository;
+    private final PersonMapper personMapper;
 
-    public List<Person> findAll() {
-        return personRepository.findAll();
+    public Set<PersonDto> findAll() {
+        List<Person> persons = personRepository.findAll();
+        Set<PersonDto> personSet = new HashSet<>();
+        persons.forEach(person -> personSet.add(personMapper.toDto(person)));
+
+        return personSet;
     }
 
-    public Optional<Person> add(Person person) {
-        if (personRepository.findByFirstNameAndLastName(person.getFirstName(), person.getLastName()).isEmpty()) {
-            return Optional.ofNullable(personRepository.save(person));
+    public Optional<PersonDto> add(PersonDto personDto) {
+        Optional<Person> person = personRepository.findByFirstNameAndLastName(
+                personDto.getFirstName(),
+                personDto.getLastName()
+        );
+
+        if (person.isEmpty()) {
+            return Optional.ofNullable(personMapper.toDto(
+                    personRepository.save(personMapper.fromDto(personDto))
+            ));
         } else {
             return Optional.empty();
         }
     }
 
-    public Optional<Person> update(Person person) {
-        if (personRepository.findByFirstNameAndLastName(person.getFirstName(), person.getLastName()).isPresent()) {
-            return Optional.ofNullable(personRepository.update(person));
+    public Optional<PersonDto> update(PersonDto personDto) {
+        Optional<Person> existingPerson = personRepository.findByFirstNameAndLastName(
+                personDto.getFirstName(),
+                personDto.getLastName()
+        );
+
+        if (existingPerson.isPresent()) {
+            personMapper.updateFromDto(personDto, existingPerson.get());
+            return Optional.ofNullable(personMapper.toDto(
+                    personRepository.update(existingPerson.get())
+            ));
         } else {
             return Optional.empty();
         }
@@ -45,8 +70,8 @@ public class PersonService {
         return personRepository.deleteByFirstNameAndLastName(firstName, lastName);
     }
 
-    public Optional<Set<Map<String, Object>>> getPersonsByLastName(String lastName) {
-        Set<Map<String, Object>> personInfoSet = new HashSet<>();
+    public Optional<Set<PersonInfoDto>> getPersonsByLastName(String lastName) {
+        Set<PersonInfoDto> personInfoSet = new HashSet<>();
         List<Person> persons = personRepository.findByLastName(lastName);
         List<MedicalRecord> medicalRecords = medicalRecordRepository.findByLastName(lastName);
 
@@ -66,19 +91,17 @@ public class PersonService {
                 allergies = medicalRecord.getAllergies();
             }
 
-            Map<String, Object> personInfo = Map.of(
-                    "firstName", person.getFirstName(),
-                    "lastName", person.getLastName(),
-                    "address", person.getAddress(),
-                    "city", person.getCity(),
-                    "zip", person.getZip(),
-                    "age", age != null ? age : "",
-                    "email", person.getEmail(),
-                    "medications", medications != null ? medications : "",
-                    "allergies", allergies != null ? allergies : ""
-            );
-
-            personInfoSet.add(personInfo);
+            personInfoSet.add(PersonInfoDto.builder()
+                    .firstName(person.getFirstName())
+                    .lastName(person.getLastName())
+                    .address(person.getAddress())
+                    .city(person.getCity())
+                    .zip(person.getZip())
+                    .age(age)
+                    .email(person.getEmail())
+                    .medications(medications)
+                    .allergies(allergies)
+                    .build());
         }));
 
         return persons.isEmpty()
@@ -86,8 +109,9 @@ public class PersonService {
                 : Optional.of(personInfoSet);
     }
 
-    public Optional<Set<Map<String, Object>>> getChildrenByAddress(String address) {
-        Set<Map<String, Object>> childInfoSet = new HashSet<>();
+    public Optional<Set<ChildInfoDto>> getChildrenByAddress(String address) {
+        Set<ChildInfoDto> childInfoSet = new HashSet<>();
+
         List<Person> persons = personRepository.findByAddress(address);
 
         persons.forEach(person -> {
@@ -98,13 +122,13 @@ public class PersonService {
                 int age = Period.between(medicalRecord.get().getBirthDate(), LocalDate.now()).getYears();
 
                 if (age <= 18) {
-                    Set<Map<String, Object>> homeMembersInfo = new HashSet<>();
+                    Set<HomeMemberDto> homeMembersInfo = new HashSet<>();
 
-                    Set<Person> homeMembersSet = persons.stream()
+                    Set<Person> homeMemberSet = persons.stream()
                             .filter(member -> !member.generateKey().equalsIgnoreCase(person.generateKey()))
                             .collect(Collectors.toSet());
 
-                    homeMembersSet.forEach(member -> {
+                    homeMemberSet.forEach(member -> {
                         Optional<MedicalRecord> memberMedicalRecord = medicalRecordRepository
                                 .findByFirstNameAndLastName(member.getFirstName(), member.getLastName());
 
@@ -112,21 +136,19 @@ public class PersonService {
                                 ? Period.between(memberMedicalRecord.get().getBirthDate(), LocalDate.now()).getYears()
                                 : null;
 
-                        homeMembersInfo.add(Map.of(
-                                "firstName", member.getFirstName(),
-                                "lastName", member.getLastName(),
-                                "age", memberAge != null ? memberAge : ""
-                        ));
+                        homeMembersInfo.add(HomeMemberDto.builder()
+                                .firstName(member.getFirstName())
+                                .lastName(member.getLastName())
+                                .age(memberAge)
+                                .build());
                     });
 
-                    Map<String, Object> childInfo = Map.of(
-                            "firstName", person.getFirstName(),
-                            "lastName", person.getLastName(),
-                            "age", age,
-                            "homeMembers", homeMembersInfo
-                    );
-
-                    childInfoSet.add(childInfo);
+                    childInfoSet.add(ChildInfoDto.builder()
+                            .firstName(person.getFirstName())
+                            .lastName(person.getLastName())
+                            .age(age)
+                            .homeMembers(homeMembersInfo)
+                            .build());
                 }
             }
         });
@@ -136,13 +158,13 @@ public class PersonService {
                 : Optional.of(childInfoSet);
     }
 
-    public Optional<Map<String, Object>> getPersonAndStationByAddress(String address) {
+    public Optional<PersonsAndStationsDto> getPersonsAndStationsByAddress(String address) {
         Set<String> stations = new HashSet<>();
         List<FireStation> fireStations = fireStationRepository.findByAddress(address);
         fireStations.forEach(fireStation -> stations.add(fireStation.getStation()));
 
         List<Person> persons = personRepository.findByAddress(address);
-        Set<Map<String, Object>> personInfoSet = new HashSet<>();
+        Set<PersonInfoDto> personInfoSet = new HashSet<>();
 
         persons.forEach(person -> {
             Optional<MedicalRecord> medicalRecord = medicalRecordRepository.findByFirstNameAndLastName(
@@ -159,25 +181,25 @@ public class PersonService {
                 allergies = medicalRecord.get().getAllergies();
             }
 
-            personInfoSet.add(Map.of(
-                    "firstName", person.getFirstName(),
-                    "lastName", person.getLastName(),
-                    "phone", person.getPhone(),
-                    "age", age != null ? age : "",
-                    "medications", medications != null ? medications : "",
-                    "allergies", allergies != null ? allergies : ""
-            ));
+            personInfoSet.add(PersonInfoDto.builder()
+                    .firstName(person.getFirstName())
+                    .lastName(person.getLastName())
+                    .phone(person.getPhone())
+                    .age(age)
+                    .medications(medications)
+                    .allergies(allergies)
+                    .build());
         });
 
         return persons.isEmpty()
                 ? Optional.empty()
-                : Optional.of(Map.of(
-                        "stations", stations,
-                        "persons", personInfoSet
-                ));
+                : Optional.of(PersonsAndStationsDto.builder()
+                        .stations(stations)
+                        .persons(personInfoSet)
+                        .build());
     }
 
-    public Optional<Set<String>> getEmailByCity(String city) {
+    public Optional<Set<String>> getEmailsByCity(String city) {
         List<Person> persons = personRepository.findByCity(city);
         Set<String> emailSet = new HashSet<>();
 
