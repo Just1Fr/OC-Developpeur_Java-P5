@@ -40,6 +40,15 @@ public class JsonMedicalRecordRepository implements MedicalRecordRepository {
     }
 
     @Override
+    public MedicalRecord update(MedicalRecord medicalRecord) {
+        if (medicalRecord == null || findByFirstNameAndLastName(medicalRecord.getFirstName(), medicalRecord.getLastName()).isEmpty()) {
+            throw new IllegalArgumentException("Can't update non-existing or invalid medical record");
+        }
+        dataStore.saveMedicalRecord(medicalRecord.generateKey(), medicalRecord);
+        return medicalRecord;
+    }
+
+    @Override
     public boolean deleteByFirstNameAndLastName(String firstName, String lastName) {
         return dataStore.deleteMedicalRecord(MedicalRecord.buildKey(firstName, lastName));
     }

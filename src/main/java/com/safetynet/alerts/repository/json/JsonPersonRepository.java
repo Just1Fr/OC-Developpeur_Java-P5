@@ -54,6 +54,15 @@ public class JsonPersonRepository implements PersonRepository {
     }
 
     @Override
+    public Person update(Person person) {
+        if (person == null || findByFirstNameAndLastName(person.getFirstName(), person.getLastName()).isEmpty()) {
+            throw new IllegalArgumentException("Can't update non-existing or invalid person");
+        }
+        dataStore.savePerson(person.generateKey(), person);
+        return person;
+    }
+
+    @Override
     public boolean deleteByFirstNameAndLastName(String firstName, String lastName) {
         return dataStore.deletePerson(Person.buildKey(firstName, lastName));
     }

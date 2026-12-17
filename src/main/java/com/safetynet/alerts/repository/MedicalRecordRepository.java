@@ -14,5 +14,7 @@ public interface MedicalRecordRepository {
 
     MedicalRecord save(MedicalRecord medicalRecord);
 
+    MedicalRecord update(MedicalRecord medicalRecord);
+
     boolean deleteByFirstNameAndLastName(String firstName, String lastName);
 }

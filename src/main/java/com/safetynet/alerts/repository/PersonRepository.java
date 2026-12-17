@@ -18,5 +18,7 @@ public interface PersonRepository {
 
     Person save(Person person);
 
+    Person update(Person person);
+
     boolean deleteByFirstNameAndLastName(String firstName, String lastName);
 }

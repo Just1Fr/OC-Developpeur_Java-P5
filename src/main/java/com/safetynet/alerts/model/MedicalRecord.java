@@ -16,8 +16,8 @@ public class MedicalRecord {
     @NotBlank private final String lastName;
     @JsonFormat(pattern = "MM/dd/yyyy")
     @NotNull private LocalDate birthDate;
-    private List<String> medications;
-    private List<String> allergies;
+    @NotNull private List<String> medications;
+    @NotNull private List<String> allergies;
 
     public String generateKey() {
         return "medicalRecord_" + firstName.toLowerCase() + "_" + lastName.toLowerCase();

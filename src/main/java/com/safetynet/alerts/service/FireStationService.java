@@ -38,7 +38,7 @@ public class FireStationService {
 
     public Optional<FireStation> update(String address, String station, String newStation) {
         if (fireStationRepository.deleteByAddressAndStation(address, station)) {
-            return Optional.ofNullable(fireStationRepository.save(new FireStation(address, newStation)));
+            return Optional.ofNullable(fireStationRepository.update(new FireStation(address, newStation)));
         } else {
             return Optional.empty();
         }
@@ -48,8 +48,8 @@ public class FireStationService {
         return fireStationRepository.deleteByAddressAndStation(address, station);
     }
 
-    public Map<String, Object> getPersonByFireStationNumber(String station) {
-        List<Map<String, String>> persons = new ArrayList<>();
+    public Optional<Map<String, Object>> getPersonByFireStationNumber(String station) {
+        Set<Map<String, String>> personInfoSet = new HashSet<>();
         AtomicInteger adults = new AtomicInteger(0);
         AtomicInteger children = new AtomicInteger(0);
 
@@ -58,7 +58,7 @@ public class FireStationService {
         fireStations.forEach((fireStation -> {
             List<Person> personsAtAddress = personRepository.findByAddress(fireStation.getAddress());
 
-            for (Person person : personsAtAddress) {
+            personsAtAddress.forEach(person -> {
                 Map<String, String> personInfo = Map.of(
                         "firstName", person.getFirstName(),
                         "lastName", person.getLastName(),
@@ -67,9 +67,8 @@ public class FireStationService {
                         "zip", person.getZip(),
                         "phone", person.getPhone()
                 );
-                if (!persons.contains(personInfo)) {
-                    persons.add(personInfo);
 
+                if (personInfoSet.add(personInfo)) {
                     Optional<MedicalRecord> medicalRecord = medicalRecordRepository
                             .findByFirstNameAndLastName(person.getFirstName(), person.getLastName());
 
@@ -83,15 +82,88 @@ public class FireStationService {
                         adults.incrementAndGet();
                     }
                 }
-            }
+            });
         }));
 
         return fireStations.isEmpty()
-                ? Collections.emptyMap()
-                : Map.of(
+                ? Optional.empty()
+                : Optional.of(Map.of(
                     "adultsNum", adults.get(),
                     "childrenNum", children.get(),
-                    "persons", persons
-                );
+                    "persons", personInfoSet
+                ));
+    }
+
+    public Optional<Set<String>> getPhoneByStation(String station) {
+        Set<String> phoneSet = new HashSet<>();
+        List<FireStation> fireStations = fireStationRepository.findByStation(station);
+
+        fireStations.forEach(fireStation -> {
+            List<Person> persons = personRepository.findByAddress(fireStation.getAddress());
+
+            persons.forEach(person -> phoneSet.add(person.getPhone()));
+        });
+
+        return fireStations.isEmpty()
+                ? Optional.empty()
+                : Optional.of(phoneSet);
+    }
+
+    public Optional<Set<Map<String, Object>>> getPersonByAddressByStations(List<String> stations) {
+        Set<Map<String, Object>> personByAddressByStationSet = new HashSet<>();
+        Set<FireStation> fireStationSet = new HashSet<>();
+
+        stations.forEach(station -> {
+            List<FireStation> foundFireStations = fireStationRepository.findByStation(station);
+
+            if (!foundFireStations.isEmpty()) {
+                fireStationSet.addAll(foundFireStations);
+                Set<Map<String, Object>> personByAddressSet = new HashSet<>();
+
+                fireStationSet.forEach(fireStation -> {
+                    Set<Person> persons = new HashSet<>(personRepository.findByAddress(fireStation.getAddress()));
+                    Set<Map<String, Object>> personInfoSet = new HashSet<>();
+
+                    persons.forEach(person -> {
+                        Optional<MedicalRecord> medicalRecord = medicalRecordRepository.findByFirstNameAndLastName(
+                                person.getFirstName(), person.getLastName()
+                        );
+
+                        Integer age = null;
+                        List<String> medications = null;
+                        List<String> allergies = null;
+
+                        if (medicalRecord.isPresent()) {
+                            age = Period.between(medicalRecord.get().getBirthDate(), LocalDate.now()).getYears();
+                            medications = medicalRecord.get().getMedications();
+                            allergies = medicalRecord.get().getAllergies();
+                        }
+
+                        personInfoSet.add(Map.of(
+                                "firstName", person.getFirstName(),
+                                "lastName", person.getLastName(),
+                                "phone", person.getPhone(),
+                                "age", age != null ? age : "",
+                                "medications", medications != null ? medications : "",
+                                "allergies", allergies != null ? allergies : ""
+                        ));
+
+                        personByAddressSet.add(Map.of(
+                                "address", fireStation.getAddress(),
+                                "persons", personInfoSet
+                        ));
+                    });
+                });
+
+                personByAddressByStationSet.add(Map.of(
+                        "station", station,
+                        "addresses", personByAddressSet
+                ));
+            }
+        });
+
+        return fireStationSet.isEmpty()
+                ? Optional.empty()
+                : Optional.of(personByAddressByStationSet);
     }
 }

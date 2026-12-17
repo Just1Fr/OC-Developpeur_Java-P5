@@ -27,7 +27,7 @@ public class MedicalRecordService {
 
     public Optional<MedicalRecord> update(MedicalRecord medicalRecord) {
         if (medicalRecordRepository.findByFirstNameAndLastName(medicalRecord.getFirstName(), medicalRecord.getLastName()).isPresent()) {
-            return Optional.ofNullable(medicalRecordRepository.save(medicalRecord));
+            return Optional.ofNullable(medicalRecordRepository.update(medicalRecord));
         } else {
             return Optional.empty();
         }

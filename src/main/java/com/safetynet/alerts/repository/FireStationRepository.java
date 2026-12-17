@@ -16,5 +16,7 @@ public interface FireStationRepository {
 
     FireStation save(FireStation fireStation);
 
+    FireStation update(FireStation fireStation);
+
     boolean deleteByAddressAndStation(String address, String station);
 }

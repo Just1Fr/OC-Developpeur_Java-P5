@@ -47,6 +47,15 @@ public class JsonFireStationRepository implements FireStationRepository {
     }
 
     @Override
+    public FireStation update(FireStation fireStation) {
+        if (fireStation == null || findByAddressAndStation(fireStation.getAddress(), fireStation.getAddress()).isEmpty()) {
+            throw new IllegalArgumentException("Can't update non-existing or invalid fire station");
+        }
+        dataStore.saveFireStation(fireStation.generateKey(), fireStation);
+        return fireStation;
+    }
+
+    @Override
     public boolean deleteByAddressAndStation(String address, String station) {
         return dataStore.deleteFireStation(FireStation.buildKey(address, station));
     }

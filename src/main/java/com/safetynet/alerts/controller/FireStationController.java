@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/fireStation")
@@ -48,9 +49,25 @@ public class FireStationController {
 
     @GetMapping(value = "/fireStationNumber", params = "station")
     public ResponseEntity<Map<String, Object>> getPersonByFireStationNumber(@RequestParam String station) {
-        Map<String, Object> result = fireStationService.getPersonByFireStationNumber(station);
-        return !result.isEmpty()
-                ? ResponseEntity.ok(result)
+        Optional<Map<String, Object>> personInfoSet = fireStationService.getPersonByFireStationNumber(station);
+        return personInfoSet.isPresent()
+                ? ResponseEntity.ok(personInfoSet.get())
+                : ResponseEntity.notFound().build();
+    }
+
+    @GetMapping(value = "/phoneAlert", params = "station")
+    public ResponseEntity<Set<String>> getPhoneByStation(@RequestParam String station) {
+        Optional<Set<String>> phoneSet = fireStationService.getPhoneByStation(station);
+        return phoneSet.isPresent()
+                ? ResponseEntity.ok(phoneSet.get())
+                : ResponseEntity.notFound().build();
+    }
+
+    @GetMapping(value = "/flood", params = "stations")
+    public ResponseEntity<Set<Map<String, Object>>> getPersonByAddressByStations(@RequestParam List<String> stations) {
+        Optional<Set<Map<String, Object>>> personByAddressByStationSet = fireStationService.getPersonByAddressByStations(stations);
+        return personByAddressByStationSet.isPresent()
+                ? ResponseEntity.ok(personByAddressByStationSet.get())
                 : ResponseEntity.notFound().build();
     }
 }
