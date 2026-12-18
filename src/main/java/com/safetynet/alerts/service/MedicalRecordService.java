@@ -27,12 +27,10 @@ public class MedicalRecordService {
     }
 
     public Optional<MedicalRecordDto> add(MedicalRecordDto medicalRecordDto) {
-        Optional<MedicalRecord> medicalRecord = medicalRecordRepository.findByFirstNameAndLastName(
-                medicalRecordDto.getFirstName(),
-                medicalRecordDto.getLastName()
-        );
+        Optional<MedicalRecord> existingMedicalRecord = medicalRecordRepository
+                .findByFirstNameAndLastName(medicalRecordDto.getFirstName(), medicalRecordDto.getLastName());
 
-        if (medicalRecord.isEmpty()) {
+        if (existingMedicalRecord.isEmpty()) {
             return Optional.ofNullable(medicalRecordMapper.toDto(
                     medicalRecordRepository.save(medicalRecordMapper.fromDto(medicalRecordDto))
             ));
@@ -42,10 +40,8 @@ public class MedicalRecordService {
     }
 
     public Optional<MedicalRecordDto> update(MedicalRecordDto medicalRecordDto) {
-        Optional<MedicalRecord> existingMedicalRecord = medicalRecordRepository.findByFirstNameAndLastName(
-                medicalRecordDto.getFirstName(),
-                medicalRecordDto.getLastName()
-        );
+        Optional<MedicalRecord> existingMedicalRecord = medicalRecordRepository
+                .findByFirstNameAndLastName(medicalRecordDto.getFirstName(), medicalRecordDto.getLastName());
 
         if (existingMedicalRecord.isPresent()) {
             medicalRecordMapper.updateFromDto(medicalRecordDto, existingMedicalRecord.get());

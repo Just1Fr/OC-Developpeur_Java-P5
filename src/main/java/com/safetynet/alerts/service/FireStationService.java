@@ -39,12 +39,10 @@ public class FireStationService {
     }
 
     public Optional<FireStationDto> add(FireStationDto fireStationDto) {
-        Optional<FireStation> fireStation = fireStationRepository.findByAddressAndStation(
-                fireStationDto.getAddress(),
-                fireStationDto.getStation()
-        );
+        Optional<FireStation> existingFireStation = fireStationRepository
+                .findByAddressAndStation(fireStationDto.getAddress(), fireStationDto.getStation());
 
-        if (fireStation.isEmpty()) {
+        if (existingFireStation.isEmpty()) {
             return Optional.ofNullable(fireStationMapper.toDto(
                     fireStationRepository.save(fireStationMapper.fromDto(fireStationDto))
             ));
@@ -54,10 +52,8 @@ public class FireStationService {
     }
 
     public Optional<FireStationDto> update(String address, String station, String newStation) {
-        Optional<FireStation> existingFireStation = fireStationRepository.findByAddressAndStation(
-                address,
-                station
-        );
+        Optional<FireStation> existingFireStation = fireStationRepository
+                .findByAddressAndStation(address, station);
 
         if (existingFireStation.isPresent()) {
             FireStationDto fireStationDto = FireStationDto.builder()
@@ -82,7 +78,6 @@ public class FireStationService {
         Set<PersonInfoDto> personInfoSet = new HashSet<>();
         AtomicInteger adults = new AtomicInteger(0);
         AtomicInteger children = new AtomicInteger(0);
-
         List<FireStation> fireStations = fireStationRepository.findByStation(station);
 
         fireStations.forEach(fireStation -> {
@@ -148,17 +143,16 @@ public class FireStationService {
             List<FireStation> foundFireStations = fireStationRepository.findByStation(station);
 
             if (!foundFireStations.isEmpty()) {
-                fireStationSet.addAll(foundFireStations);
                 Set<PersonsAtAddressDto> personsAtAddressSet = new HashSet<>();
+                fireStationSet.addAll(foundFireStations);
 
                 fireStationSet.forEach(fireStation -> {
-                    Set<Person> persons = new HashSet<>(personRepository.findByAddress(fireStation.getAddress()));
                     Set<PersonInfoDto> personInfoSet = new HashSet<>();
+                    Set<Person> persons = new HashSet<>(personRepository.findByAddress(fireStation.getAddress()));
 
                     persons.forEach(person -> {
-                        Optional<MedicalRecord> medicalRecord = medicalRecordRepository.findByFirstNameAndLastName(
-                                person.getFirstName(), person.getLastName()
-                        );
+                        Optional<MedicalRecord> medicalRecord = medicalRecordRepository
+                                .findByFirstNameAndLastName(person.getFirstName(), person.getLastName());
 
                         personInfoSet.add(PersonInfoDto.builder()
                                 .firstName(person.getFirstName())
