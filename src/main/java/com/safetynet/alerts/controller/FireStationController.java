@@ -3,6 +3,7 @@ package com.safetynet.alerts.controller;
 import com.safetynet.alerts.dto.firestation.FireStationDto;
 import com.safetynet.alerts.dto.firestation.PersonsAtAddressByStationDto;
 import com.safetynet.alerts.dto.firestation.PersonsByStationDto;
+import com.safetynet.alerts.model.FireStation;
 import com.safetynet.alerts.service.FireStationService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -25,8 +26,8 @@ public class FireStationController {
     }
 
     @PostMapping
-    public ResponseEntity<FireStationDto> add(@Valid @RequestBody FireStationDto fireStationDto) {
-        Optional<FireStationDto> saved = fireStationService.add(fireStationDto);
+    public ResponseEntity<FireStationDto> add(@Valid @RequestBody FireStation fireStation) {
+        Optional<FireStationDto> saved = fireStationService.add(fireStation);
         return saved.isPresent()
                 ? ResponseEntity.ok(saved.get())
                 : ResponseEntity.badRequest().build();

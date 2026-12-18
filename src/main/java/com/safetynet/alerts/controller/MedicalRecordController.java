@@ -1,6 +1,7 @@
 package com.safetynet.alerts.controller;
 
 import com.safetynet.alerts.dto.medicalrecord.MedicalRecordDto;
+import com.safetynet.alerts.model.MedicalRecord;
 import com.safetynet.alerts.service.MedicalRecordService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -22,8 +23,8 @@ public class MedicalRecordController {
     }
 
     @PostMapping
-    public ResponseEntity<MedicalRecordDto> add(@Valid @RequestBody MedicalRecordDto medicalRecordDto) {
-        Optional<MedicalRecordDto> saved = medicalRecordService.add(medicalRecordDto);
+    public ResponseEntity<MedicalRecordDto> add(@Valid @RequestBody MedicalRecord medicalRecord) {
+        Optional<MedicalRecordDto> saved = medicalRecordService.add(medicalRecord);
         return saved.isPresent()
                 ? ResponseEntity.ok(saved.get())
                 : ResponseEntity.badRequest().build();

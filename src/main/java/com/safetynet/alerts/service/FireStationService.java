@@ -38,13 +38,13 @@ public class FireStationService {
         return fireStationSet;
     }
 
-    public Optional<FireStationDto> add(FireStationDto fireStationDto) {
+    public Optional<FireStationDto> add(FireStation fireStation) {
         Optional<FireStation> existingFireStation = fireStationRepository
-                .findByAddressAndStation(fireStationDto.getAddress(), fireStationDto.getStation());
+                .findByAddressAndStation(fireStation.getAddress(), fireStation.getStation());
 
         if (existingFireStation.isEmpty()) {
             return Optional.ofNullable(fireStationMapper.toDto(
-                    fireStationRepository.save(fireStationMapper.fromDto(fireStationDto))
+                    fireStationRepository.save(fireStation)
             ));
         } else {
             return Optional.empty();

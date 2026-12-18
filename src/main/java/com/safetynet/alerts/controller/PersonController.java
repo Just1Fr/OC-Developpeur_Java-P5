@@ -4,6 +4,7 @@ import com.safetynet.alerts.dto.person.ChildInfoDto;
 import com.safetynet.alerts.dto.person.PersonDto;
 import com.safetynet.alerts.dto.person.PersonInfoDto;
 import com.safetynet.alerts.dto.person.PersonsAndStationsDto;
+import com.safetynet.alerts.model.Person;
 import com.safetynet.alerts.service.PersonService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -25,8 +26,8 @@ public class PersonController {
     }
 
     @PostMapping
-    public ResponseEntity<PersonDto> add(@Valid @RequestBody PersonDto personDto) {
-        Optional<PersonDto> saved = personService.add(personDto);
+    public ResponseEntity<PersonDto> add(@Valid @RequestBody Person person) {
+        Optional<PersonDto> saved = personService.add(person);
         return saved.isPresent()
                 ? ResponseEntity.ok(saved.get())
                 : ResponseEntity.badRequest().build();

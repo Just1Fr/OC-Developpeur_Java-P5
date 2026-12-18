@@ -34,13 +34,13 @@ public class PersonService {
         return personSet;
     }
 
-    public Optional<PersonDto> add(PersonDto personDto) {
+    public Optional<PersonDto> add(Person person) {
         Optional<Person> existingPerson = personRepository
-                .findByFirstNameAndLastName(personDto.getFirstName(), personDto.getLastName());
+                .findByFirstNameAndLastName(person.getFirstName(), person.getLastName());
 
         if (existingPerson.isEmpty()) {
             return Optional.ofNullable(personMapper.toDto(
-                    personRepository.save(personMapper.fromDto(personDto))
+                    personRepository.save(person)
             ));
         } else {
             return Optional.empty();

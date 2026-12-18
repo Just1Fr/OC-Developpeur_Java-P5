@@ -11,8 +11,6 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 public interface MedicalRecordMapper {
     MedicalRecordDto toDto(MedicalRecord medicalRecord);
 
-    MedicalRecord fromDto(MedicalRecordDto medicalRecordDto);
-
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateFromDto(MedicalRecordDto medicalRecordDto, @MappingTarget MedicalRecord medicalRecord);
 }

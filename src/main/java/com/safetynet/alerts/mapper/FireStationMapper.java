@@ -9,7 +9,5 @@ import org.mapstruct.MappingTarget;
 public interface FireStationMapper {
     FireStationDto toDto(FireStation fireStation);
 
-    FireStation fromDto(FireStationDto fireStationDto);
-
     void updateFromDto(FireStationDto fireStationDto, @MappingTarget FireStation fireStation);
 }

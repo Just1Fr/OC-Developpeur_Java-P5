@@ -11,8 +11,6 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 public interface PersonMapper {
     PersonDto toDto(Person person);
 
-    Person fromDto(PersonDto personDto);
-
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateFromDto(PersonDto personDto, @MappingTarget Person person);
 }

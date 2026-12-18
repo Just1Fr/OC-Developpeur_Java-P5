@@ -26,13 +26,13 @@ public class MedicalRecordService {
         return medicalRecordSet;
     }
 
-    public Optional<MedicalRecordDto> add(MedicalRecordDto medicalRecordDto) {
+    public Optional<MedicalRecordDto> add(MedicalRecord medicalRecord) {
         Optional<MedicalRecord> existingMedicalRecord = medicalRecordRepository
-                .findByFirstNameAndLastName(medicalRecordDto.getFirstName(), medicalRecordDto.getLastName());
+                .findByFirstNameAndLastName(medicalRecord.getFirstName(), medicalRecord.getLastName());
 
         if (existingMedicalRecord.isEmpty()) {
             return Optional.ofNullable(medicalRecordMapper.toDto(
-                    medicalRecordRepository.save(medicalRecordMapper.fromDto(medicalRecordDto))
+                    medicalRecordRepository.save(medicalRecord)
             ));
         } else {
             return Optional.empty();
