@@ -12,11 +12,10 @@ import com.safetynet.alerts.model.Person;
 import com.safetynet.alerts.repository.FireStationRepository;
 import com.safetynet.alerts.repository.MedicalRecordRepository;
 import com.safetynet.alerts.repository.PersonRepository;
+import com.safetynet.alerts.util.PersonInfoUtils;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
-import java.time.Period;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -103,11 +102,9 @@ public class FireStationService {
                     Optional<MedicalRecord> medicalRecord = medicalRecordRepository
                             .findByFirstNameAndLastName(person.getFirstName(), person.getLastName());
 
-                    Optional<Integer> age = medicalRecord.isPresent()
-                            ? Optional.of(Period.between(medicalRecord.get().getBirthDate(), LocalDate.now()).getYears())
-                            : Optional.empty();
+                    Integer age = PersonInfoUtils.getAge(medicalRecord.orElse(null));
 
-                    if (age.isPresent() && age.get() >= 0 && age.get() <= 18) {
+                    if (age != null && age >= 0 && age <= 18) {
                         children.incrementAndGet();
                     } else {
                         adults.incrementAndGet();
@@ -160,23 +157,13 @@ public class FireStationService {
                                 person.getFirstName(), person.getLastName()
                         );
 
-                        Integer age = null;
-                        List<String> medications = null;
-                        List<String> allergies = null;
-
-                        if (medicalRecord.isPresent()) {
-                            age = Period.between(medicalRecord.get().getBirthDate(), LocalDate.now()).getYears();
-                            medications = medicalRecord.get().getMedications();
-                            allergies = medicalRecord.get().getAllergies();
-                        }
-
                         personInfoSet.add(PersonInfoDto.builder()
                                 .firstName(person.getFirstName())
                                 .lastName(person.getLastName())
                                 .phone(person.getPhone())
-                                .age(age)
-                                .medications(medications)
-                                .allergies(allergies)
+                                .age(PersonInfoUtils.getAge(medicalRecord.orElse(null)))
+                                .medications(PersonInfoUtils.getMedications(medicalRecord.orElse(null)))
+                                .allergies(PersonInfoUtils.getAllergies(medicalRecord.orElse(null)))
                                 .build());
                     });
 
