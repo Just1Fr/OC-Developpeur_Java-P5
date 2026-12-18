@@ -129,7 +129,10 @@ public class FireStationService {
         fireStations.forEach(fireStation -> {
             List<Person> persons = personRepository.findByAddress(fireStation.getAddress());
 
-            persons.forEach(person -> phoneSet.add(person.getPhone()));
+            persons.forEach(person -> {
+                String phone = person.getPhone();
+                if (phone != null) phoneSet.add(phone);
+            });
         });
 
         return fireStations.isEmpty()

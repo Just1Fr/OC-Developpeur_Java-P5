@@ -176,7 +176,10 @@ public class PersonService {
         List<Person> persons = personRepository.findByCity(city);
         Set<String> emailSet = new HashSet<>();
 
-        persons.forEach(person -> emailSet.add(person.getEmail()));
+        persons.forEach(person -> {
+            String email = person.getEmail();
+            if (email != null) emailSet.add(email);
+        });
 
         return persons.isEmpty()
                 ? Optional.empty()
