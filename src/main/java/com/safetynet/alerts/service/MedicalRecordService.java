@@ -20,10 +20,10 @@ public class MedicalRecordService {
 
     public Set<MedicalRecordDto> findAll() {
         List<MedicalRecord> medicalRecords = medicalRecordRepository.findAll();
-        Set<MedicalRecordDto> medicalRecordSet = new HashSet<>();
-        medicalRecords.forEach(record -> medicalRecordSet.add(medicalRecordMapper.toDto(record)));
+        Set<MedicalRecordDto> medicalRecordDtos = new HashSet<>();
+        medicalRecords.forEach(record -> medicalRecordDtos.add(medicalRecordMapper.toDto(record)));
 
-        return medicalRecordSet;
+        return medicalRecordDtos;
     }
 
     public Optional<MedicalRecordDto> add(MedicalRecord medicalRecord) {

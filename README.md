@@ -12,6 +12,7 @@
 
 ## Running
 
-`mvn spring-boot:run` to run the app on [localhost:8080](http://localhost:8080) (redirects to Swagger UI)
+`mvn spring-boot:run` to run the app on [localhost:8080](http://localhost:8080) (redirects to Swagger UI at [localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html))
 
-Swagger UI is accessible at [localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
+The app runs on dev profile by default, with `DEBUG` logging.  
+`mvn spring-boot:run -Dspring-boot.run.profiles=prod` to run the app with `INFO` logging

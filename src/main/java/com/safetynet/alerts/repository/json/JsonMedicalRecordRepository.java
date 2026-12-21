@@ -3,11 +3,13 @@ package com.safetynet.alerts.repository.json;
 import com.safetynet.alerts.model.MedicalRecord;
 import com.safetynet.alerts.repository.MedicalRecordRepository;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 @Repository
 @AllArgsConstructor
 public class JsonMedicalRecordRepository implements MedicalRecordRepository {
@@ -33,18 +35,20 @@ public class JsonMedicalRecordRepository implements MedicalRecordRepository {
     @Override
     public MedicalRecord save(MedicalRecord medicalRecord) {
         if (medicalRecord == null || medicalRecord.getFirstName().isEmpty() || medicalRecord.getLastName().isEmpty()) {
-            throw new IllegalArgumentException("Can't save invalid medical record");
+            log.error("Can't add invalid or existing medical record");
+            return null;
         }
-        dataStore.saveMedicalRecord(medicalRecord.generateKey(), medicalRecord);
+        dataStore.saveMedicalRecord(medicalRecord.buildKey(), medicalRecord);
         return medicalRecord;
     }
 
     @Override
     public MedicalRecord update(MedicalRecord medicalRecord) {
         if (medicalRecord == null || findByFirstNameAndLastName(medicalRecord.getFirstName(), medicalRecord.getLastName()).isEmpty()) {
-            throw new IllegalArgumentException("Can't update non-existing or invalid medical record");
+            log.error("Can't update non-existing or invalid medical record");
+            return null;
         }
-        dataStore.saveMedicalRecord(medicalRecord.generateKey(), medicalRecord);
+        dataStore.saveMedicalRecord(medicalRecord.buildKey(), medicalRecord);
         return medicalRecord;
     }
 

@@ -10,7 +10,7 @@ public class FireStation {
     @NotBlank private String address;
     @NotBlank private String station;
 
-    public String generateKey() {
+    public String buildKey() {
         return "fireStation_" + address.toLowerCase() + "_" + station.toLowerCase();
     }
 

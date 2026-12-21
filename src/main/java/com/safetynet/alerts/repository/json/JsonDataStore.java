@@ -5,6 +5,7 @@ import com.safetynet.alerts.model.MedicalRecord;
 import com.safetynet.alerts.model.Person;
 import jakarta.annotation.PreDestroy;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
@@ -22,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+@Slf4j
 @Component
 public class JsonDataStore {
     private final Map<String, Person> persons = new ConcurrentHashMap<>();
@@ -29,8 +31,7 @@ public class JsonDataStore {
     private final Map<String, MedicalRecord> medicalRecords = new ConcurrentHashMap<>();
 
     private final Path dataPath = Paths.get("src/main/resources/data.json");
-    @Getter
-    ObjectMapper objectMapper = JsonMapper.builder()
+    @Getter private final ObjectMapper objectMapper = JsonMapper.builder()
             .enable(SerializationFeature.INDENT_OUTPUT)
             .build();
 
@@ -39,47 +40,47 @@ public class JsonDataStore {
     }
 
     @PreDestroy
-    public void saveOnShutdown() {
+    public void onShutdown() {
         saveToFile();
     }
 
     private void parseJson(String json) {
-        if (!json.isBlank()) {
-            JsonNode jsonNode = objectMapper.readTree(json);
-            String personJsonArray = jsonNode.get("persons").toString();
-            List<Person> personList = objectMapper.readValue(personJsonArray, new TypeReference<>(){});
-            personList.forEach((Person p) -> persons.put(p.generateKey(), p));
+        JsonNode jsonNode = objectMapper.readTree(json);
+        String personJsonArray = jsonNode.get("persons").toString();
+        List<Person> personList = objectMapper.readValue(personJsonArray, new TypeReference<>(){});
+        personList.forEach((Person p) -> persons.put(p.buildKey(), p));
 
-            String fireStationJsonArray = jsonNode.get("fireStations").toString();
-            List<FireStation> fireStationList = objectMapper.readValue(fireStationJsonArray, new TypeReference<>(){});
-            fireStationList.forEach((FireStation f) -> fireStations.put(f.generateKey(), f));
+        String fireStationJsonArray = jsonNode.get("fireStations").toString();
+        List<FireStation> fireStationList = objectMapper.readValue(fireStationJsonArray, new TypeReference<>(){});
+        fireStationList.forEach((FireStation f) -> fireStations.put(f.buildKey(), f));
 
-            String medicalRecordJsonArray = jsonNode.get("medicalRecords").toString();
-            List<MedicalRecord> medicalRecordList = objectMapper.readValue(medicalRecordJsonArray, new TypeReference<>(){});
-            medicalRecordList.forEach((MedicalRecord m) -> medicalRecords.put(m.generateKey(), m));
-        } else {
-            System.err.println("Error parsing JSON: No data");
-        }
+        String medicalRecordJsonArray = jsonNode.get("medicalRecords").toString();
+        List<MedicalRecord> medicalRecordList = objectMapper.readValue(medicalRecordJsonArray, new TypeReference<>(){});
+        medicalRecordList.forEach((MedicalRecord m) -> medicalRecords.put(m.buildKey(), m));
     }
 
     private void loadFromFile() {
+        log.debug("Loading data from {}", dataPath);
         try {
             if (Files.exists(dataPath)) {
                 String json = Files.readString(dataPath);
-                if (!json.trim().isEmpty()) {
+                if (!json.trim().isBlank()) {
                     parseJson(json);
+                    log.info("Data loaded from JSON file");
                 } else {
-                    System.err.println("Failed to load JSON file: File empty");
+                    log.error("Failed to load JSON data: file is empty");
                 }
             } else {
-                System.err.println("Failed to load JSON file: File not found");
+                log.error("Failed to load JSON data: file not found");
             }
         } catch (IOException e) {
-            System.err.println("Failed to load JSON file: " + e.getMessage());
+            log.error("Failed to load JSON data from file: {}", e.getMessage());
+            throw new RuntimeException("Failed to load required data file", e);
         }
     }
 
     private void saveToFile() {
+        log.debug("Saving data to {}", dataPath);
         try {
             if (Files.exists(dataPath)) {
                 Map<String, Object> json = Map.of(
@@ -88,11 +89,12 @@ public class JsonDataStore {
                         "medicalRecords", medicalRecords.values()
                 );
                 objectMapper.writeValue(dataPath, json);
+                log.info("Data saved to JSON file");
             } else {
-                System.err.println("Failed to save JSON file: File not found");
+                log.error("Failed to save JSON data: File not found");
             }
         } catch (JacksonException e) {
-            System.err.println("Failed to save JSON file: " + e.getMessage());
+            log.error("Failed to save JSON file: {}", e.getMessage());
         }
     }
 

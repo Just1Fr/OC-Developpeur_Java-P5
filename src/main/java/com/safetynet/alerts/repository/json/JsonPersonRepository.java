@@ -3,11 +3,13 @@ package com.safetynet.alerts.repository.json;
 import com.safetynet.alerts.model.Person;
 import com.safetynet.alerts.repository.PersonRepository;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 @Repository
 @AllArgsConstructor
 public class JsonPersonRepository implements PersonRepository {
@@ -47,18 +49,20 @@ public class JsonPersonRepository implements PersonRepository {
     @Override
     public Person save(Person person) {
         if (person == null || person.getFirstName().isEmpty() || person.getLastName().isEmpty()) {
-            throw new IllegalArgumentException("Can't save invalid person");
+            log.error("Can't add invalid or existing person");
+            return null;
         }
-        dataStore.savePerson(person.generateKey(), person);
+        dataStore.savePerson(person.buildKey(), person);
         return person;
     }
 
     @Override
     public Person update(Person person) {
         if (person == null || findByFirstNameAndLastName(person.getFirstName(), person.getLastName()).isEmpty()) {
-            throw new IllegalArgumentException("Can't update non-existing or invalid person");
+            log.error("Can't update non-existing or invalid person");
+            return null;
         }
-        dataStore.savePerson(person.generateKey(), person);
+        dataStore.savePerson(person.buildKey(), person);
         return person;
     }
 

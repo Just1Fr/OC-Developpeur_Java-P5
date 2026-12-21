@@ -22,4 +22,8 @@ public class MedicalRecordDto {
     private final LocalDate birthDate;
     private final List<String> medications;
     private final List<String> allergies;
+
+    public String buildKey() {
+        return "medicalRecord_" + firstName.toLowerCase() + "_" + lastName.toLowerCase();
+    }
 }

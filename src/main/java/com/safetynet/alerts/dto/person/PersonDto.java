@@ -20,4 +20,8 @@ public class PersonDto {
     private final String zip;
     private final String phone;
     @Email private final String email;
+
+    public String buildKey() {
+        return "person_" + firstName.toLowerCase() + "_" + lastName.toLowerCase();
+    }
 }

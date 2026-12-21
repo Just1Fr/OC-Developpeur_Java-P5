@@ -5,7 +5,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
 public class AlertsApplication {
-
 	static void main(String[] args) {
 		SpringApplication.run(AlertsApplication.class, args);
 	}

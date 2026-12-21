@@ -16,7 +16,7 @@ public class Person {
     @NotBlank private String phone;
     @NotBlank @Email private String email;
 
-    public String generateKey() {
+    public String buildKey() {
         return "person_" + firstName.toLowerCase() + "_" + lastName.toLowerCase();
     }
 

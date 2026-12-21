@@ -19,7 +19,7 @@ public class MedicalRecord {
     @NotNull private List<String> medications;
     @NotNull private List<String> allergies;
 
-    public String generateKey() {
+    public String buildKey() {
         return "medicalRecord_" + firstName.toLowerCase() + "_" + lastName.toLowerCase();
     }
 

@@ -11,4 +11,8 @@ import lombok.Getter;
 public class FireStationDto {
     @NotBlank private final String address;
     @NotBlank private final String station;
+
+    public String buildKey() {
+        return "fireStation_" + address.toLowerCase() + "_" + station.toLowerCase();
+    }
 }

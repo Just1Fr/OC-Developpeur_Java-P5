@@ -32,10 +32,10 @@ public class FireStationService {
 
     public Set<FireStationDto> findAll() {
         List<FireStation> fireStations = fireStationRepository.findAll();
-        Set<FireStationDto> fireStationSet = new HashSet<>();
-        fireStations.forEach(station -> fireStationSet.add(fireStationMapper.toDto(station)));
+        Set<FireStationDto> fireStationDtos = new HashSet<>();
+        fireStations.forEach(station -> fireStationDtos.add(fireStationMapper.toDto(station)));
 
-        return fireStationSet;
+        return fireStationDtos;
     }
 
     public Optional<FireStationDto> add(FireStation fireStation) {
@@ -75,7 +75,7 @@ public class FireStationService {
     }
 
     public Optional<PersonsByStationDto> getPersonsByStation(String station) {
-        Set<PersonInfoDto> personInfoSet = new HashSet<>();
+        Set<PersonInfoDto> personInfoDtos = new HashSet<>();
         AtomicInteger adults = new AtomicInteger(0);
         AtomicInteger children = new AtomicInteger(0);
         List<FireStation> fireStations = fireStationRepository.findByStation(station);
@@ -93,7 +93,7 @@ public class FireStationService {
                         .phone(person.getPhone())
                         .build();
 
-                if (personInfoSet.add(personInfo)) {
+                if (personInfoDtos.add(personInfo)) {
                     Optional<MedicalRecord> medicalRecord = medicalRecordRepository
                             .findByFirstNameAndLastName(person.getFirstName(), person.getLastName());
 
@@ -113,12 +113,12 @@ public class FireStationService {
                 : Optional.ofNullable(PersonsByStationDto.builder()
                         .adults(adults.get())
                         .children(children.get())
-                        .persons(personInfoSet)
+                        .persons(personInfoDtos)
                         .build());
     }
 
     public Optional<Set<String>> getPhonesByStation(String station) {
-        Set<String> phoneSet = new HashSet<>();
+        Set<String> phones = new HashSet<>();
         List<FireStation> fireStations = fireStationRepository.findByStation(station);
 
         fireStations.forEach(fireStation -> {
@@ -126,35 +126,35 @@ public class FireStationService {
 
             persons.forEach(person -> {
                 String phone = person.getPhone();
-                if (phone != null) phoneSet.add(phone);
+                if (phone != null) phones.add(phone);
             });
         });
 
         return fireStations.isEmpty()
                 ? Optional.empty()
-                : Optional.of(phoneSet);
+                : Optional.of(phones);
     }
 
     public Optional<Set<PersonsAtAddressByStationDto>> getPersonsAtAddressByStations(List<String> stations) {
         Set<PersonsAtAddressByStationDto> personsAtAddressByStation = new HashSet<>();
-        Set<FireStation> fireStationSet = new HashSet<>();
+        Set<FireStation> fireStations = new HashSet<>();
 
         stations.forEach(station -> {
             List<FireStation> foundFireStations = fireStationRepository.findByStation(station);
 
             if (!foundFireStations.isEmpty()) {
-                Set<PersonsAtAddressDto> personsAtAddressSet = new HashSet<>();
-                fireStationSet.addAll(foundFireStations);
+                Set<PersonsAtAddressDto> personsAtAddressDtos = new HashSet<>();
+                fireStations.addAll(foundFireStations);
 
-                fireStationSet.forEach(fireStation -> {
-                    Set<PersonInfoDto> personInfoSet = new HashSet<>();
+                fireStations.forEach(fireStation -> {
+                    Set<PersonInfoDto> personInfoDtos = new HashSet<>();
                     Set<Person> persons = new HashSet<>(personRepository.findByAddress(fireStation.getAddress()));
 
                     persons.forEach(person -> {
                         Optional<MedicalRecord> medicalRecord = medicalRecordRepository
                                 .findByFirstNameAndLastName(person.getFirstName(), person.getLastName());
 
-                        personInfoSet.add(PersonInfoDto.builder()
+                        personInfoDtos.add(PersonInfoDto.builder()
                                 .firstName(person.getFirstName())
                                 .lastName(person.getLastName())
                                 .phone(person.getPhone())
@@ -164,20 +164,20 @@ public class FireStationService {
                                 .build());
                     });
 
-                    personsAtAddressSet.add(PersonsAtAddressDto.builder()
+                    personsAtAddressDtos.add(PersonsAtAddressDto.builder()
                             .address(fireStation.getAddress())
-                            .persons(personInfoSet)
+                            .persons(personInfoDtos)
                             .build());
                 });
 
                 personsAtAddressByStation.add(PersonsAtAddressByStationDto.builder()
                         .station(station)
-                        .personsAtAddress(personsAtAddressSet)
+                        .personsAtAddress(personsAtAddressDtos)
                         .build());
             }
         });
 
-        return fireStationSet.isEmpty()
+        return fireStations.isEmpty()
                 ? Optional.empty()
                 : Optional.of(personsAtAddressByStation);
     }

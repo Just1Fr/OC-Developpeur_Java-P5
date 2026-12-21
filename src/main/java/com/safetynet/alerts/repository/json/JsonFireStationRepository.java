@@ -3,11 +3,13 @@ package com.safetynet.alerts.repository.json;
 import com.safetynet.alerts.model.FireStation;
 import com.safetynet.alerts.repository.FireStationRepository;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 @Repository
 @AllArgsConstructor
 public class JsonFireStationRepository implements FireStationRepository {
@@ -40,18 +42,20 @@ public class JsonFireStationRepository implements FireStationRepository {
     @Override
     public FireStation save(FireStation fireStation) {
         if (fireStation == null || fireStation.getAddress().isEmpty() || fireStation.getStation().isEmpty()) {
-            throw new IllegalArgumentException("Can't save invalid fire station");
+            log.error("Can't add invalid or existing fire station");
+            return null;
         }
-        dataStore.saveFireStation(fireStation.generateKey(), fireStation);
+        dataStore.saveFireStation(fireStation.buildKey(), fireStation);
         return fireStation;
     }
 
     @Override
     public FireStation update(FireStation fireStation) {
         if (fireStation == null || findByAddressAndStation(fireStation.getAddress(), fireStation.getAddress()).isEmpty()) {
-            throw new IllegalArgumentException("Can't update non-existing or invalid fire station");
+            log.error("Can't update non-existing or invalid fire station");
+            return null;
         }
-        dataStore.saveFireStation(fireStation.generateKey(), fireStation);
+        dataStore.saveFireStation(fireStation.buildKey(), fireStation);
         return fireStation;
     }
 
